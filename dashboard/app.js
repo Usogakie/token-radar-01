@@ -10,7 +10,8 @@
 // THE VALUE MODEL, restated so the page can show every row's arithmetic
 // (main.ts computes the same numbers when it writes board.json):
 //   implied value = TVL x 0.35 x momentum x age x category
-//   momentum = 1 + 2 x 7-day TVL change, the change clamped to +/-30%
+//   momentum = 1 + 2 x 7-day TVL change, the change clamped asymmetrically
+//              to -30%/+100%, with a 0.05 floor on momentum (range 0.40-3.00)
 //   age      = 1 + 0.25 x years listed with no token, capped at 4 years
 //   category = 1.15 DEX / lending / derivatives, 1.10 yield / RWA / curators /
 //              allocators / restaking, 1.05 CDP / basis / collateral, 1.00 else
@@ -26,7 +27,9 @@
 var MODEL = {
   base: 0.35,
   momentumK: 2,
-  momentumCap: 30,
+  momentumCapDown: 30,
+  momentumCapUp: 100,
+  momentumFloor: 0.05,
   ageK: 0.25,
   ageCap: 4,
   category: {
@@ -77,7 +80,7 @@ function valueFactors(r) {
   var tvl = r[6];
   if (r[10] === 1) return { nominal: true, value: r[9] };
   if (r[10] === 2) return { launched: true, value: r[9], mcap: r[11] };
-  var momentum = r[7] === null ? 1 : 1 + MODEL.momentumK * clamp(r[7], -MODEL.momentumCap, MODEL.momentumCap) / 100;
+  var momentum = r[7] === null ? 1 : Math.max(MODEL.momentumFloor, 1 + MODEL.momentumK * clamp(r[7], -MODEL.momentumCapDown, MODEL.momentumCapUp) / 100);
   var age = r[8] === null ? 1 : 1 + MODEL.ageK * Math.min(r[8], MODEL.ageCap);
   var cat = MODEL.category[r[2]] || 1;
   var base = tvl * MODEL.base;

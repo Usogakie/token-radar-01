@@ -17,7 +17,7 @@ mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts --input ../input/snapshot.js
 Implied value = TVL × 0.35 × momentum × age × category, from the snapshot's own figures only:
 
 - **TVL × 0.35** — at launch, a protocol token's fully diluted value commonly lands at a fraction of TVL; 0.35 is the central case.
-- **Momentum** = 1 + 2 × 7-day TVL change, clamped to ±30% (0.40–1.60).
+- **Momentum** = 1 + 2 × 7-day TVL change, clamped asymmetrically to −30%/+100%, with a 0.05 floor on momentum (0.40–3.00).
 - **Age** = 1 + 0.25 × years listed with no token, capped at 4 years (1.00–2.00).
 - **Category** = 1.15 for DEX / lending / derivatives, 1.10 for yield / RWA / curators / allocators / restaking, 1.05 for CDP / basis / collateral, 1.00 otherwise.
 

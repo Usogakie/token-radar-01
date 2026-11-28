@@ -24,7 +24,8 @@
   <ul>
     <li><b>TVL &times; 0.35</b> &mdash; at launch, a protocol token&rsquo;s fully diluted value
     commonly lands at a fraction of TVL; 0.35 is the central case.</li>
-    <li><b>Momentum</b> = 1 + 2 &times; 7-day TVL change, clamped to &plusmn;30% (0.40&ndash;1.60).
+    <li><b>Momentum</b> = 1 + 2 &times; 7-day TVL change, clamped asymmetrically to
+    &minus;30%/+100%, with a 0.05 floor on momentum (0.40&ndash;3.00).
     Growing TVL is worth more; shrinking TVL is worth less.</li>
     <li><b>Age</b> = 1 + 0.25 &times; years listed with no token, capped at 4 years (1.00&ndash;2.00).
     Surviving longer without a token is pent-up launch value.</li>

@@ -13,7 +13,8 @@
 //
 // THE VALUE MODEL (the board's claim, from the snapshot's figures only):
 //   implied value = TVL x 0.35 x momentum x age x category
-//   momentum = 1 + 2 x 7-day TVL change, the change clamped to +/-30%
+//   momentum = 1 + 2 x 7-day TVL change, the change clamped asymmetrically
+//              to -30%/+100%, with a 0.05 floor on momentum (range 0.40-3.00)
 //   age      = 1 + 0.25 x years listed with no token, capped at 4 years
 //   category = 1.15 for DEX / lending / derivatives, 1.10 for yield / RWA /
 //              risk curators / capital allocators / restaking, 1.05 for CDP /
@@ -50,7 +51,9 @@ import './dashboard/playbooks.js';
 
 const BASE_MULTIPLE = 0.35; // central case: launch FDV as a fraction of TVL
 const MOMENTUM_K = 2; // a +10% week is worth +20% of value
-const MOMENTUM_CAP = 30; // clamp the 7-day change to +/-30%
+const MOMENTUM_CAP_DOWN = 30; // clamp the 7-day change on the downside to -30%
+const MOMENTUM_CAP_UP = 100; // clamp the 7-day change on the upside to +100%
+const MOMENTUM_FLOOR = 0.05; // momentum never falls below 0.05
 const AGE_K = 0.25; // each year listed without a token adds 25%
 const AGE_CAP = 4; // age stops adding after four years
 const VALUE_CAP = 50_000_000_000; // sanity cap, far above any row here
@@ -184,7 +187,7 @@ function fmtUsd(v: number): string {
 
 // The model value of a plausible pre-token protocol, with its factors.
 function modelValue(p: Protocol, age: number | null): { value: number; breakdown: Record<string, number> } {
-  const momentum = p.change_7d === null ? 1 : 1 + (MOMENTUM_K * clamp(p.change_7d, -MOMENTUM_CAP, MOMENTUM_CAP)) / 100;
+  const momentum = p.change_7d === null ? 1 : Math.max(MOMENTUM_FLOOR, 1 + (MOMENTUM_K * clamp(p.change_7d, -MOMENTUM_CAP_DOWN, MOMENTUM_CAP_UP)) / 100);
   const ageFactor = age === null ? 1 : 1 + AGE_K * Math.min(age, AGE_CAP);
   const catFactor = CATEGORY_FACTOR[p.category ?? ''] ?? 1;
   const base = p.tvl_usd * BASE_MULTIPLE;
