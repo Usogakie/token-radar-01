@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Token Launch Radar — what a pre-token protocol would be worth</title>
+<title>Token Launch Radar v5 — every value term fitted and tested held-out twice</title>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
@@ -11,27 +11,77 @@
   <div>
     <h1>Token Launch Radar</h1>
     <p class="sub">758 protocols, one snapshot. Ranked by what a token would be worth if the
-    protocol&rsquo;s record stayed as it is &mdash; and what to do about each one before it launches.</p>
+    protocol&rsquo;s record stayed as it is &mdash; and what to do about each one before it launches.
+    Four named lanes: Lending &amp; Credit, Trading &amp; Liquidity, Yield &amp; Staking,
+    Apps &amp; Infrastructure.</p>
   </div>
   <div class="asof" id="asof">Snapshot 2026-11-14</div>
 </header>
 
+<section class="kpi" id="kpi" aria-label="Key figures">
+  <div class="kpi-item"><span class="kpi-num" id="kProtocols">758</span><span class="kpi-label">protocols in snapshot</span></div>
+  <div class="kpi-item"><span class="kpi-num" id="kRows">220</span><span class="kpi-label">rows on the board</span></div>
+  <div class="kpi-item"><span class="kpi-num" id="kWatch">40/40</span><span class="kpi-label">watchlist covered</span></div>
+  <div class="kpi-item"><span class="kpi-num" id="kErrA">&mdash;</span><span class="kpi-label">held-out test A median error</span></div>
+  <div class="kpi-item"><span class="kpi-num" id="kErrB">&mdash;</span><span class="kpi-label">held-out test B median error</span></div>
+  <div class="kpi-item"><span class="kpi-num" id="kFarm">&mdash;</span><span class="kpi-label">farmable rows (FARM verdict)</span></div>
+  <div class="kpi-item"><span class="kpi-num">4</span><span class="kpi-label">named lanes</span></div>
+</section>
+
+<section class="lanes" id="lanes" aria-label="Lane summary">
+  <h2>Four named lanes</h2>
+  <div class="lane-strip" id="laneStrip"></div>
+</section>
+
 <section class="method" id="method">
-  <h2>How the value is scored</h2>
+  <h2>How the value is scored &mdash; radar-3, every term fitted</h2>
   <p>Every implied value is this entry&rsquo;s own claim, computed from the snapshot&rsquo;s own
-  figures only &mdash; never from a list of names:</p>
-  <p class="formula">implied value = TVL &times; 0.35 &times; momentum &times; age &times; category</p>
+  figures only &mdash; never from a list of names. Nothing below is asserted: each term was
+  fitted on the snapshot&rsquo;s live-token protocols and tested held-out twice.</p>
+  <p class="formula" id="formula">implied value = TVL &times; fitted multiple (category) &times; momentum &times; age</p>
   <ul>
-    <li><b>TVL &times; 0.35</b> &mdash; at launch, a protocol token&rsquo;s fully diluted value
-    commonly lands at a fraction of TVL; 0.35 is the central case.</li>
-    <li><b>Momentum</b> = 1 + 2 &times; 7-day TVL change, clamped asymmetrically to
-    &minus;30%/+100%, with a 0.05 floor on momentum (0.40&ndash;3.00).
-    Growing TVL is worth more; shrinking TVL is worth less.</li>
-    <li><b>Age</b> = 1 + 0.25 &times; years listed with no token, capped at 4 years (1.00&ndash;2.00).
-    Surviving longer without a token is pent-up launch value.</li>
-    <li><b>Category</b> = 1.15 for fee-earning venues (DEX, lending, derivatives),
-    1.10 for yield, RWA, curators and allocators, 1.05 for CDPs and basis, 1.00 otherwise.</li>
+    <li><b>Fitted multiple</b> &mdash; median(mcap/TVL) per category over the live-token
+    protocols in the snapshot (min 2 peers, else the global median; clamped to 0.05&ndash;1.00).
+    The global median is the fitted base multiple; the category factor in the breakdown is
+    multiple &divide; base. Table below, rendered from the fitted data.</li>
+    <li><b>Momentum</b> = max(0.05, 1 + w<sub>m</sub> &times; 7-day TVL change), change clamped
+    asymmetrically to &minus;30%/+100%. The weight w<sub>m</sub> is grid-searched, not asserted.</li>
+    <li><b>Age</b> = 1 + w<sub>a</sub> &times; years listed with no token, capped at 4 years.
+    The weight w<sub>a</sub> is grid-searched, not asserted.</li>
   </ul>
+  <h3>Fitted multiples by category</h3>
+  <div id="multTable"></div>
+  <h3>Two held-out tests + noise control</h3>
+  <p id="heldout">The 128 live-token protocols (mcap and TVL both recorded) were split
+  deterministically by slug-hash parity into two halves. Each half was fitted on one half and
+  tested on the other, then swapped. The same procedure was run with the target shuffled by
+  slug hash &mdash; a predictor that cannot work &mdash; as a noise control.</p>
+  <div id="heldoutTable"></div>
+  <h3>Launch odds &mdash; the peers&rsquo; record, not a prediction</h3>
+  <p>For each pre-token row, the odds are the share of protocols that already have tokens among
+  its peers: same category, same age bucket (&lt;1y, 1&ndash;2y, 2&ndash;4y, 4y+, unknown) and same
+  TVL bucket (&lt;$25M, $25&ndash;500M, &gt;$500M). Buckets under 10 protocols are shrunk toward the
+  category rate then the global rate. This is what share of similar protocols have launched &mdash;
+  it is <b>not</b> a prediction of whether or when this protocol launches. The bucket counts are
+  shown beside every odds figure.</p>
+  <h3>Costed farm verdicts</h3>
+  <p id="verdictRules">Capital tier $250 / $500 / $1,000 by TVL band; gas $6 setup + $2/week over an
+  8-week hold ($22); time 15 min setup + 10 min/week (1.58 hours). Exposure per $100 of TVL =
+  implied value &times; odds &times; 100 &divide; TVL &mdash; the expected launch value backing each
+  $100 of TVL at the stated odds, a comparability index, <b>not</b> a claim about what share of any
+  launch a farmer receives (no airdrop-share assumption is invented). Net $/hour =
+  (exposure per $100 &minus; gas) &divide; hours. <b>FARM</b> when odds &ge; 25% and exposure per
+  $100 &ge; $25 and the row carries no integrity flag; <b>SKIP</b> when odds &lt; 10% or the row is
+  flagged unpriced by peers; otherwise <b>WATCH</b>. Thresholds are applied uniformly, never
+  per name. The &ldquo;if it never launches&rdquo; side is shown too: &minus;$22 gas, 1.58 hours.</p>
+  <h3>Lane mapping</h3>
+  <p id="laneMap">Lending &amp; Credit: Lending, CDP, CDP Manager, Collateral Markets, Collateral
+  Management, Uncollateralized Lending, Basis Trading, Algo-Stables, Dual-Token Stablecoin,
+  Stablecoin Issuer, Reserve Currency. Trading &amp; Liquidity: Dexs, Derivatives, Options,
+  Options Vault, Synthetics, Prediction Market, Interest Rate Derivatives, Liquidity Manager,
+  Leveraged Farming, Farm. Yield &amp; Staking: Yield, Yield Aggregator, Risk Curators, Onchain
+  Capital Allocator, Restaking, Liquid Staking, Liquid Restaking, Restaked BTC, Staking Pool,
+  Anchor BTC, Decentralized BTC. Apps &amp; Infrastructure: every other category in the snapshot.</p>
   <p>Protocols that <b>record no token</b> are the board&rsquo;s subject. Protocols whose token
   already trades are ranked below them, with their real market cap shown. Exchanges, bridges and
   wrapped or staked products cannot launch a token of their own, so they sit at the bottom with a
@@ -39,20 +89,37 @@
   <i>recording</i> no token, never as <i>having</i> none.</p>
 </section>
 
+<section class="integrity" id="integrity" aria-label="Integrity strip">
+  <h2>Integrity strip</h2>
+  <p>Flags computed from the snapshot only. A flagged row still ranks &mdash; the flag is a warning,
+  not a removal. Flag types: <b>no-7d</b> (7-day change missing), <b>extreme-7d</b> (|change| &gt; 100%),
+  <b>no-age</b> (listing date missing), <b>unpriced</b> (category has &lt;2 live peers, so the multiple
+  is the global fallback), <b>ratio</b> (live row with mcap/TVL outside 0.01&ndash;100).</p>
+  <div id="integrityStrip"></div>
+</section>
+
 <section class="controls">
   <input id="q" type="search" placeholder="Search name or slug&hellip;" aria-label="Search protocols">
   <select id="cat" aria-label="Filter by category"><option value="">All categories</option></select>
+  <select id="lane" aria-label="Filter by lane"><option value="">All lanes</option></select>
   <select id="status" aria-label="Filter by status">
     <option value="">All protocols</option>
     <option value="0">Pre-token &mdash; the launch board</option>
     <option value="1">Not a launch candidate</option>
     <option value="2">Token already trades</option>
   </select>
+  <select id="verdict" aria-label="Filter by verdict">
+    <option value="">All verdicts</option>
+    <option value="FARM">FARM</option>
+    <option value="WATCH">WATCH</option>
+    <option value="SKIP">SKIP</option>
+  </select>
   <select id="sort" aria-label="Sort board">
     <option value="value">Sort: implied value</option>
     <option value="tvl">Sort: TVL</option>
     <option value="growth">Sort: 7-day change</option>
     <option value="age">Sort: age without token</option>
+    <option value="odds">Sort: launch odds</option>
   </select>
 </section>
 
@@ -61,9 +128,9 @@
 <main>
   <table id="board">
     <thead><tr>
-      <th>#</th><th>Protocol</th><th>Category</th><th>Chains</th>
+      <th>#</th><th>Protocol</th><th>Category</th><th>Lane</th><th>Chains</th>
       <th class="num">TVL</th><th class="num">7d</th><th class="num">Age</th>
-      <th>Status</th><th class="num">Implied value</th>
+      <th>Status</th><th class="num">Odds</th><th>Verdict</th><th class="num">Implied value</th>
     </tr></thead>
     <tbody id="rows"></tbody>
   </table>
@@ -73,6 +140,9 @@
     <h2 id="dName"></h2>
     <p id="dMeta" class="dmeta"></p>
     <div id="dBreak" class="break"></div>
+    <div id="dOdds" class="break"></div>
+    <div id="dFlags" class="break"></div>
+    <div id="dCost" class="break"></div>
     <h3>Farm plan</h3>
     <ol id="dSteps" class="steps"></ol>
     <p id="dNote" class="dnote"></p>
@@ -83,7 +153,7 @@
   <p>Data: DefiLlama public protocols snapshot, fetched 2026-11-14. The snapshot carries no
   ranking, no implied value and no farm plan; deriving them is this entry&rsquo;s work.
   Implied values are the entry&rsquo;s own claim, never make.fun&rsquo;s. Farm steps are general
-  information, not financial advice.</p>
+  information, not financial advice. Launch odds are the peers&rsquo; record, not a prediction.</p>
 </footer>
 
 <script src="playbooks.js"></script>
